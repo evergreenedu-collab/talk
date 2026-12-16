@@ -9,14 +9,15 @@
 <title>한·베 대화 통역 · Phiên dịch Hàn–Việt</title>
 <style>
   :root{
-    --bg:#111114; --ink:#f3f3f5; --mute:#9a9aa3; --line:#2a2a31;
-    --ko:#4f7df3; --ko-bg:#16203a; --vi:#ef4b5e; --vi-bg:#3a161d; --ok:#2ecc71;
+    --bg:#0c0d12; --ink:#f3f3f5; --mute:#a7a7b1; --line:#2a2a31; --gold:#ffd166;
+    --ko:#5b86f5; --ko-bg:#0f1b3d; --ko-bg2:#182a5c; --vi:#f25c6e; --vi-bg:#3a1620; --vi-bg2:#5e2132; --ok:#2ecc71;
+    --card:rgba(8,10,18,.78); --card-line:rgba(255,255,255,.12);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,"Noto Sans KR","Segoe UI",Roboto,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
   #app{height:100dvh;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
   .side{flex:1;display:flex;flex-direction:column;padding:10px 14px;min-height:0;position:relative}
-  .side.vi{background:var(--vi-bg)} .side.ko{background:var(--ko-bg)}
+  .side.vi{background:linear-gradient(160deg,var(--vi-bg),var(--vi-bg2))} .side.ko{background:linear-gradient(160deg,var(--ko-bg),var(--ko-bg2))}
   .side.flip{transform:rotate(180deg)}
   #app.swap .side.vi{order:3} #app.swap #bar{order:2} #app.swap .side.ko{order:1}
   /* kids photo as full background of the Vietnamese side, with a scrim so subtitles stay readable */
@@ -30,15 +31,17 @@
   .side.vi.photo .kids{background:rgba(0,0,0,.45);border-color:rgba(255,209,102,.75)}
   .side.vi.photo .kids .ph{display:none}
   .side .top{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);gap:8px}
-  .side .top .lbl{font-weight:700;font-size:13px}
+  .side .top .lbl{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 10px}
   .side .top .lbl.k{color:var(--ko)} .side .top .lbl.v{color:var(--vi)}
   .side .mine{font-size:14px;color:var(--mute);line-height:1.35;margin-top:4px;min-height:1.2em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;transition:font-size .15s}
   .side .mine.live{font-size:clamp(18px,5vw,26px);color:var(--ink);font-weight:600;-webkit-line-clamp:3}
   .side .mine.skip{color:#f0b35a;font-style:italic}
-  .side .theirs{flex:1;display:flex;align-items:center;font-size:clamp(22px,6.2vw,34px);font-weight:700;line-height:1.3;word-break:keep-all;overflow:auto;padding:4px 0}
+  .side .theirs{flex:1;display:flex;align-items:center;font-size:clamp(22px,6.2vw,34px);font-weight:700;line-height:1.3;word-break:keep-all;overflow:auto;padding:10px 14px;margin-top:6px;background:var(--card);border:1px solid var(--card-line);border-radius:20px;box-shadow:0 0 24px rgba(0,0,0,.25)}
+  .side .theirs.pop{animation:pop .16s ease-out}
+  @keyframes pop{from{opacity:.4;transform:scale(.985)}to{opacity:1;transform:none}}
   .side .alt{font-size:14px;color:var(--mute);line-height:1.35;border-top:1px dashed var(--line);padding-top:4px;margin-top:2px}
   .side .alt:empty{display:none}
-  .side .theirs.dim{opacity:.55;font-weight:500}
+  .side .theirs.dim{opacity:.7;font-weight:500;font-size:clamp(16px,4.4vw,22px)}
   .side .theirs.long{font-size:clamp(17px,4.6vw,24px);line-height:1.35;align-items:flex-start}
   .side .theirs:not(.dim){cursor:pointer}
   .top .replay{display:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;margin-left:auto;margin-right:6px}
@@ -50,23 +53,33 @@
   .kids .ph[hidden]{display:none}
   .kids .tx{min-width:0;line-height:1.25}
   .kids .tx b{display:block;font-size:16px;color:#ffe08a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .talk{height:64px;border-radius:16px;border:2px solid transparent;font-size:19px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;user-select:none;flex-shrink:0}
-  .ko .talk{background:var(--ko)} .vi .talk{background:#c92f46}
+  .talk{height:72px;margin-top:8px;border-radius:20px;border:2px solid transparent;font-size:19px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;user-select:none;flex-shrink:0;box-shadow:0 0 18px rgba(0,0,0,.3)}
+  .ko .talk{background:linear-gradient(135deg,#5b86f5,#3c63d8)} .vi .talk{background:linear-gradient(135deg,#f25c6e,#c92f46)}
   .talk.listening{animation:pulse 1.1s ease-in-out infinite;border-color:#fff}
-  .talk.busy{opacity:.55}
+  .talk.busy{opacity:.7}
+  .talk.busy .t{display:none} .talk.busy::after{content:attr(data-busy)}
+  .talk .bars{display:none;align-items:flex-end;gap:3px;height:22px}
+  .talk .bars i{display:block;width:5px;height:8px;border-radius:3px;background:#fff;animation:bar .8s ease-in-out infinite}
+  .talk .bars i:nth-child(2){animation-delay:.15s} .talk .bars i:nth-child(3){animation-delay:.3s}
+  .talk.listening .dot{display:none} .talk.listening .bars{display:flex}
+  @keyframes bar{0%,100%{height:8px}50%{height:22px}}
   @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
   .dot{width:10px;height:10px;border-radius:50%;background:#fff;opacity:.5}
   .listening .dot{opacity:1;background:#ff4d4d}
-  #bar{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:#000;font-size:12px;color:var(--mute);gap:6px;flex-shrink:0}
-  #bar button{background:#1c1c22;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 9px;font-size:12px;white-space:nowrap}
+  #bar{height:52px;display:flex;align-items:center;justify-content:space-between;margin:4px 8px;padding:0 6px;background:#15161d;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--mute);gap:4px;flex-shrink:0}
+  #bar button{background:#22232b;border:1px solid var(--line);color:var(--ink);border-radius:999px;min-height:40px;padding:0 11px;font-size:12px;white-space:nowrap}
   #bar button.on{background:#1f3d2a;border-color:var(--ok);color:#bff5d0}
   #bar .st{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #bar .st.resume{color:#fff;background:#2a2a31;border-radius:999px;padding:6px 10px;font-weight:700}
   /* settings */
   #cfg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:10}
   #cfg.show{display:flex}
-  #cfg .sheet{background:#1a1a20;width:100%;max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  #cfg .sheet{background:#1a1a20;width:100%;max-height:88dvh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 0}
   #cfg h2{margin:0 0 10px;font-size:16px}
+  #cfg h3.sec{margin:22px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--gold);letter-spacing:.02em}
+  #cfg .btns.sticky{position:sticky;bottom:0;background:#1a1a20;padding:12px 0 calc(12px + env(safe-area-inset-bottom));margin-top:16px;box-shadow:0 -8px 16px rgba(26,26,32,.9)}
+  #cfg .vrow{display:flex;gap:6px;align-items:center;margin-top:4px} #cfg .vrow select{flex:1;min-width:0} #cfg .vrow button{flex:none;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#22232b;color:var(--ink);font-size:14px}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important;transition:none !important} }
   #cfg label{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}
   #cfg input[type=text],#cfg input[type=password],#cfg select,#cfg textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#111;color:var(--ink)}
   #cfg textarea{min-height:84px;line-height:1.4;resize:vertical}
@@ -88,29 +101,29 @@
 <div id="app">
   <!-- Vietnamese side (top, can be flipped to face the other person) -->
   <section class="side vi flip" id="sideVi">
-    <div class="top"><span class="lbl v">🇻🇳 Tiếng Việt</span><button type="button" class="replay" id="replayVi">🔊 Nghe lại</button><button type="button" class="bad" id="badVi" title="Dịch sai">👎</button><span id="stVi"></span></div>
+    <div class="top"><span class="lbl v">👩👧👧 Em &amp; các con nói · 🇻🇳</span><button type="button" class="replay" id="replayVi">🔊 Nghe lại</button><button type="button" class="bad" id="badVi" title="Dịch sai" aria-label="Dịch sai">👎</button><span id="stVi"></span></div>
     <div class="kids"><img class="ph" id="kidsImg" alt="" hidden><span class="ph" id="kidsEmo">👧🧒</span><div class="tx"><b>⭐ Máy dịch của Bối &amp; Sữa 🌸</b></div></div>
     <div class="mine" id="mineVi"></div>
     <div class="alt" id="altVi"></div>
-    <div class="theirs dim" id="theirsVi">Bấm nút bên dưới rồi nói. Nói xong sẽ tự dịch sang tiếng Hàn.</div>
-    <button class="talk" id="btnVi"><span class="dot"></span><span class="t">🎤 Bấm rồi nói nhé!</span></button>
+    <div class="theirs dim" id="theirsVi" role="button" aria-label="Nghe lại bản dịch">Bấm nút bên dưới rồi nói. Nói xong sẽ tự dịch sang tiếng Hàn.</div>
+    <button class="talk" id="btnVi" data-busy="⏳ Đang dịch…"><span class="dot"></span><span class="bars"><i></i><i></i><i></i></span><span class="t">🎤 Bấm rồi nói nhé!</span></button>
   </section>
 
   <div id="bar">
-    <button id="flipBtn" title="위쪽 화면 뒤집기 (마주보기/나란히)">🙃</button>
-    <button id="swapBtn" title="위아래 화면 바꾸기">⇅</button>
+    <button id="flipBtn" title="위쪽 화면 뒤집기 (마주보기/나란히)" aria-label="위쪽 화면 뒤집기">🙃</button>
+    <button id="swapBtn" title="위아래 화면 바꾸기" aria-label="위아래 화면 바꾸기">⇅</button>
     <button id="autoBtn" title="자동 대화 모드">🔁 자동</button>
-    <span class="st" id="status">준비됨</span>
+    <span class="st" id="status" aria-live="polite">준비됨</span>
     <button id="cfgBtn">⚙ 설정</button>
   </div>
 
   <!-- Korean side (bottom) -->
   <section class="side ko" id="sideKo">
-    <div class="top"><span class="lbl k">🇰🇷 한국어</span><button type="button" class="replay" id="replayKo">🔊 다시 듣기</button><button type="button" class="bad" id="badKo" title="잘못 들음/번역 이상">👎</button><span id="stKo"></span></div>
+    <div class="top"><span class="lbl k">👨 내가 말하기 · 🇰🇷</span><button type="button" class="replay" id="replayKo">🔊 다시 듣기</button><button type="button" class="bad" id="badKo" title="잘못 들음/번역 이상" aria-label="잘못 들음 또는 번역 이상">👎</button><span id="stKo"></span></div>
     <div class="mine" id="mineKo"></div>
     <div class="alt" id="altKo"></div>
-    <div class="theirs dim" id="theirsKo">아래 버튼을 누르고 말하세요. 말이 끝나면 자동으로 베트남어로 번역·재생됩니다.</div>
-    <button class="talk" id="btnKo"><span class="dot"></span><span class="t">눌러서 말하기</span></button>
+    <div class="theirs dim" id="theirsKo" role="button" aria-label="번역 다시 듣기">아래 버튼을 누르고 말하세요. 말이 끝나면 자동으로 베트남어로 번역·재생됩니다.</div>
+    <button class="talk" id="btnKo" data-busy="⏳ 번역 중…"><span class="dot"></span><span class="bars"><i></i><i></i><i></i></span><span class="t">🎤 눌러서 말하기</span></button>
   </section>
 
   <div id="nokey">
@@ -120,8 +133,25 @@
 </div>
 
 <div id="cfg">
-  <div class="sheet">
-    <h2>설정 · Cài đặt <small id="ver" style="color:var(--mute);font-weight:400;font-size:12px"></small></h2>
+  <div class="sheet" role="dialog" aria-labelledby="cfgTitle">
+    <h2 id="cfgTitle">설정 · Cài đặt <small id="ver" style="color:var(--mute);font-weight:400;font-size:12px"></small></h2>
+
+    <h3 class="sec">🔊 음성 — 누가 말한 걸 전달하는 목소리인지에 맞춰 고르세요</h3>
+    <label>🇻🇳 베트남어 출력 — <b>내 말</b>을 여자친구·아이들에게 전달하는 목소리 (남성 권장)</label>
+    <div class="vrow"><select id="voiceVi"></select><button type="button" id="prevVi">▶ 미리듣기</button></div>
+    <label>🇰🇷 한국어 출력 — <b>상대 말</b>을 나에게 전달하는 목소리 (여성 권장)</label>
+    <div class="vrow"><select id="voiceKo"></select><button type="button" id="prevKo">▶ 미리듣기</button></div>
+    <div class="vrow" style="margin-top:8px"><small style="color:var(--mute);flex:1">목소리 이름에는 성별 정보가 없어서 직접 들어보고 고릅니다. 목록이 비어 있으면 폰 설정 › 텍스트 음성 변환에서 음성을 설치한 뒤 ↻</small><button type="button" id="voiceRefresh" aria-label="음성 목록 새로고침">↻</button></div>
+    <div class="warn" id="ttsInfo"></div>
+    <div class="row"><span>번역 음성 읽어주기 (TTS)</span><input type="checkbox" id="tts" checked></div>
+    <div class="row"><span>한국어 번역도 음성으로 읽기<br><small style="color:var(--mute)">끄면 한국어는 자막만 — 대화가 더 빨라집니다</small></span><input type="checkbox" id="ttsKo" checked></div>
+    <label>읽기 속도</label>
+    <select id="rate"><option value="0.95">보통</option><option value="1.1">조금 빠르게</option><option value="1.25">빠르게</option></select>
+    <label>음높이 보정 (고급) — 음성에 따라 효과가 없거나 부자연스러울 수 있어요. 기본 1.0</label>
+    <div class="vrow"><span style="font-size:13px;color:var(--mute)">🇻🇳</span><select id="pitchVi"><option value="0.8">0.8 (낮게)</option><option value="0.9">0.9</option><option value="1">1.0 (기본)</option><option value="1.1">1.1</option><option value="1.2">1.2 (높게)</option></select>
+      <span style="font-size:13px;color:var(--mute)">🇰🇷</span><select id="pitchKo"><option value="0.8">0.8 (낮게)</option><option value="0.9">0.9</option><option value="1">1.0 (기본)</option><option value="1.1">1.1</option><option value="1.2">1.2 (높게)</option></select></div>
+
+    <h3 class="sec">🔑 번역 · API</h3>
     <label>Anthropic API 키 (sk-ant-…)</label>
     <input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-api03-…">
     <label>번역 품질 (Claude) — 모델과 생각 깊이</label>
@@ -159,19 +189,9 @@
     <input type="text" id="gemModel" placeholder="gemini-2.5-flash">
     <div class="row" id="primaryRow"><span>비교 모드에서 음성으로 읽을 쪽</span>
       <select id="primary" style="width:auto"><option value="claude">Claude</option><option value="gemini">Gemini</option></select></div>
+    <div class="warn">API 키는 이 기기 브라우저(localStorage)에만 저장됩니다. 공용 기기에서는 사용 후 키를 지우세요. 콘솔에서 월 사용 한도를 설정해 두면 안전합니다.</div>
 
-    <label>이름 사전 — 한 줄에 하나: <b>한국어 표기들 = 베트남어 이름</b><br><small>음성인식이 이름을 다른 단어로 바꿔 들어도 복원합니다. 첫 번째 표기가 한국어 자막에 쓰입니다.</small></label>
-    <textarea id="names" placeholder="봉, 봉아, 봉화 = Bông"></textarea>
-    <label>말투 메모 (선택) — 호칭·관계</label>
-    <input type="text" id="persona" placeholder="예: 여자친구에겐 anh/em, 아이들에겐 chú/con">
-    <label>가족 맥락 메모 (선택) — 인물·호칭·둘만의 표현·자주 나오는 주제<br><small>번역 참고용. 이 폰 브라우저에만 저장되며 서버·저장소에는 올라가지 않아요.</small></label>
-    <textarea id="family" placeholder="예: 여자친구 봉(Bông), 딸 보이(Bối)·수아(Sữa). 나→봉 anh/em, '자기야'=em yêu. 둘만의 장난: …"></textarea>
-    <label>아이들 사진 — 위쪽 배너의 동그란 액자에 표시<br><small>이 폰 브라우저에만 저장됩니다. 서버나 저장소에는 올라가지 않아요.</small></label>
-    <div class="btns" style="margin-top:4px"><button type="button" class="close" id="photoPick">📷 사진 고르기</button><button type="button" class="close" id="photoClear">지우기</button></div>
-    <input type="file" id="photoFile" accept="image/*" style="display:none">
-    <div class="row"><span>사진 표시 방식</span><select id="photoMode" style="width:auto"><option value="bg">배경 (크게)</option><option value="frame">작은 액자</option><option value="off">끔</option></select></div>
-    <div class="row"><span>배경 사진 선명도</span><select id="photoOp" style="width:auto"><option value="0.45">은은함</option><option value="0.65">보통</option><option value="0.85">선명</option></select></div>
-
+    <h3 class="sec">🎙 대화 · 인식</h3>
     <div class="row"><span>🔁 자동 대화 모드<br><small style="color:var(--mute)">한 번 누르면 번갈아 듣기·번역을 계속합니다</small></span><input type="checkbox" id="autoAlt" checked></div>
     <label>말 끝 감지 — 말이 멈추면 앱이 먼저 인식을 끝내고 번역 시작<br><small style="color:var(--mute)">베트남어는 엔진이 끝을 늦게 잡아 대기가 길어질 수 있어요</small></label>
     <select id="fastEnd">
@@ -187,14 +207,33 @@
       <option value="normal">보통 (권장)</option>
       <option value="high">높음 (시끄러운 곳)</option>
     </select>
-    <div class="row"><span>번역 음성 읽어주기 (TTS)</span><input type="checkbox" id="tts" checked></div>
-    <div class="row"><span>한국어 번역도 음성으로 읽기<br><small style="color:var(--mute)">끄면 한국어는 자막만 — 대화가 더 빨라집니다</small></span><input type="checkbox" id="ttsKo" checked></div>
-    <label>읽기 속도</label>
-    <select id="rate"><option value="0.95">보통</option><option value="1.1">조금 빠르게</option><option value="1.25">빠르게</option></select>
+
+    <h3 class="sec">👨‍👩‍👧‍👧 이름 · 가족</h3>
+    <label>이름 사전 — 한 줄에 하나: <b>한국어 표기들 = 베트남어 이름</b><br><small>음성인식이 이름을 다른 단어로 바꿔 들어도 복원합니다. 첫 번째 표기가 한국어 자막에 쓰입니다.</small></label>
+    <textarea id="names" placeholder="봉, 봉아, 봉화 = Bông"></textarea>
+    <label>말투 메모 (선택) — 호칭·관계</label>
+    <input type="text" id="persona" placeholder="예: 여자친구에겐 anh/em, 아이들에겐 chú/con">
+    <label>가족 맥락 메모 (선택) — 인물·호칭·둘만의 표현·자주 나오는 주제<br><small>번역 참고용. 이 폰 브라우저에만 저장되며 서버·저장소에는 올라가지 않아요.</small></label>
+    <textarea id="family" placeholder="예: 여자친구 봉(Bông), 딸 보이(Bối)·수아(Sữa). 나→봉 anh/em, '자기야'=em yêu. 둘만의 장난: …"></textarea>
+
+    <h3 class="sec">🖼 사진 · 화면</h3>
+    <label>아이들 사진 — 위쪽 배너의 동그란 액자에 표시<br><small>이 폰 브라우저에만 저장됩니다. 서버나 저장소에는 올라가지 않아요.</small></label>
+    <div class="btns" style="margin-top:4px"><button type="button" class="close" id="photoPick">📷 사진 고르기</button><button type="button" class="close" id="photoClear">지우기</button></div>
+    <input type="file" id="photoFile" accept="image/*" style="display:none">
+    <div class="row"><span>사진 표시 방식</span><select id="photoMode" style="width:auto"><option value="bg">배경 (크게)</option><option value="frame">작은 액자</option><option value="off">끔</option></select></div>
+    <div class="row"><span>배경 사진 선명도</span><select id="photoOp" style="width:auto"><option value="0.45">은은함</option><option value="0.65">보통</option><option value="0.85">선명</option></select></div>
     <div class="row"><span>위쪽 화면 180° 뒤집기 (마주보기)<br><small style="color:var(--mute)">끄면 둘 다 같은 방향(나란히)</small></span><input type="checkbox" id="flip" checked></div>
     <div class="row"><span>위아래 바꾸기 — 한국어를 위쪽에<br><small style="color:var(--mute)">뒤집기는 항상 위쪽 화면에 적용</small></span><input type="checkbox" id="swap"></div>
 
-    <label>다른 기기로 설정 옮기기 (PC → 폰)<br><small>이름 사전·메모·품질 옵션을 QR이나 코드로 옮깁니다. 사진은 제외(각 기기에서 선택).</small></label>
+    <h3 class="sec">📋 오인식 기록</h3>
+    <label>자막 옆 👎를 누르면 그 발화가 표시됩니다 <span id="logCount"></span><br><small>최근 음성 인식문과 번역 결과가 이 폰 브라우저에만 저장됩니다(최근 200건). 복사한 기록은 개발자에게 전달해 이름 사전·규칙을 개선하는 데 씁니다. 공유 전에 개인정보를 확인하고, 공용 기기에서는 기록을 지우세요.</small></label>
+    <div class="btns" style="margin-top:4px"><button type="button" class="close" id="logCopyBad">📋 👎 기록 복사</button><button type="button" class="close" id="logCopyAll">📋 전체 복사</button><button type="button" class="close" id="logClear">🗑 지우기</button></div>
+    <textarea id="logBox" style="display:none;margin-top:6px" readonly></textarea>
+    <label>최근 대화 기록 · 마지막 오류</label>
+    <div class="hist" id="hist">(없음)</div>
+
+    <h3 class="sec">📱 다른 기기로 설정 옮기기 (PC → 폰)</h3>
+    <label><small>이름 사전·메모·품질·음성 옵션을 QR이나 코드로 옮깁니다. 사진은 제외(각 기기에서 선택). 음성은 상대 기기에 같은 음성이 있을 때만 복원됩니다.</small></label>
     <div class="row"><span>API 키도 포함<br><small style="color:var(--mute)">켜면 QR/코드에 키가 들어가요. 내 기기끼리만, 메신저로 보내지 마세요.</small></span><input type="checkbox" id="xferKey"></div>
     <div class="btns" style="margin-top:6px"><button type="button" class="close" id="xferQr">📱 QR 만들기</button><button type="button" class="close" id="xferCopy">📋 코드 복사</button></div>
     <div class="btns" style="margin-top:6px"><button type="button" class="save" id="xferAuto">🔗 자동 설정 링크 복사 (키 포함)</button></div>
@@ -205,26 +244,20 @@
     <textarea id="xferIn" placeholder="PC에서 복사한 설정 코드를 붙여넣고 [적용]을 누르세요"></textarea>
     <div class="btns" style="margin-top:4px"><button type="button" class="close" id="xferApply">적용</button></div>
 
-    <label>오인식 기록 — 자막 옆 👎를 누르면 그 발화가 표시됩니다 <span id="logCount"></span><br><small>최근 음성 인식문과 번역 결과가 이 폰 브라우저에만 저장됩니다(최근 200건). 복사한 기록은 개발자에게 전달해 이름 사전·규칙을 개선하는 데 씁니다. 공유 전에 개인정보를 확인하고, 공용 기기에서는 기록을 지우세요.</small></label>
-    <div class="btns" style="margin-top:4px"><button type="button" class="close" id="logCopyBad">📋 👎 기록 복사</button><button type="button" class="close" id="logCopyAll">📋 전체 복사</button><button type="button" class="close" id="logClear">🗑 지우기</button></div>
-    <textarea id="logBox" style="display:none;margin-top:6px" readonly></textarea>
-    <label>최근 대화 기록 · 마지막 오류</label>
-    <div class="hist" id="hist">(없음)</div>
-    <div class="warn" id="ttsInfo"></div>
-    <div class="warn">API 키는 이 기기 브라우저(localStorage)에만 저장됩니다. 공용 기기에서는 사용 후 키를 지우세요. 콘솔에서 월 사용 한도를 설정해 두면 안전합니다.</div>
-    <div class="btns"><button class="close" id="cfgClose">닫기</button><button class="save" id="cfgSave">저장</button></div>
+    <div class="btns sticky"><button class="close" id="cfgClose">닫기</button><button class="save" id="cfgSave">저장</button></div>
   </div>
 </div>
 
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VER = 'v16';
+  const APP_VER = 'v17';
   const LS = 'kvtalk.cfg.v1';
   const DEFAULT_NAMES = '봉, 봉아, 봉이, 봉화 = Bông\n보이, 보이야, 보위, 오이, 호이 = Bối\n수아, 수아야, 수화, 수야 = Sữa\n미아, 마야 = Mya';
   const cfg = Object.assign({ apiKey:'', model:'claude-haiku-5-5', engine:'claude', gemKey:'', gemModel:'gemini-2.5-flash', primary:'claude',
                               autoAlt:true, tts:true, ttsKo:true, rate:0.95, flip:true, persona:'', names:DEFAULT_NAMES, noise:'normal',
-                              photoMode:'bg', photoOp:0.65, quality:'high', dialect:'auto', family:'', fastEnd:'vi', endSilence:1200, swap:false },
+                              photoMode:'bg', photoOp:0.65, quality:'high', dialect:'auto', family:'', fastEnd:'vi', endSilence:1200, swap:false,
+                              voiceKo:'', voiceVi:'', pitchKo:1, pitchVi:1 },
     (()=>{ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } })());
   const history = [];   // {from:'ko'|'vi', src, dst}
   let lastErr = null;   // {heard, raw}
@@ -367,10 +400,12 @@
     $('rate').value = String(cfg.rate); $('flip').checked = cfg.flip; $('swap').checked = !!cfg.swap;
     $('photoMode').value = cfg.photoMode; $('photoOp').value = String(cfg.photoOp);
     renderHist(); renderLogCount(); $('logBox').style.display = 'none';
-    loadVoices();
-    const vv = pickVoice('vi'), kv = pickVoice('ko');
-    $('ttsInfo').textContent = `음성: 한국어 ${kv ? '✔ ' + kv.name : '✖ 없음'} · 베트남어 ${vv ? '✔ ' + vv.name : '✖ 없음 (폰 설정 > 텍스트 음성 변환에서 베트남어 음성 설치)'}`;
+    $('pitchKo').value = String(cfg.pitchKo || 1); $('pitchVi').value = String(cfg.pitchVi || 1);
+    stopListening(); stopTts();
     $('cfg').classList.add('show');
+    delete $('voiceKo').dataset.ready; delete $('voiceVi').dataset.ready;
+    loadVoices(); renderVoiceOptions();
+    if (!voices.length) [200, 600, 1500].forEach(ms => setTimeout(() => { if (!voices.length) loadVoices(); }, ms));   // Android/iOS may hand the list over late
   }
   $('model').onchange = () => $('modelCustom').style.display = $('model').value === 'custom' ? 'block' : 'none';
   $('quality').onchange = () => $('modelRow').style.display = $('quality').value === 'custom' ? 'block' : 'none';
@@ -386,6 +421,8 @@
     cfg.fastEnd = $('fastEnd').value; cfg.endSilence = parseInt($('endSilence').value, 10) || 1200;
     cfg.rate = parseFloat($('rate').value) || 0.95; cfg.flip = $('flip').checked; cfg.swap = $('swap').checked;
     cfg.photoMode = $('photoMode').value; cfg.photoOp = parseFloat($('photoOp').value) || 0.65;
+    cfg.voiceKo = $('voiceKo').value; cfg.voiceVi = $('voiceVi').value;
+    cfg.pitchKo = parseFloat($('pitchKo').value) || 1; cfg.pitchVi = parseFloat($('pitchVi').value) || 1;
     save(); applyCfg(); applyPhoto(); $('cfg').classList.remove('show'); setStatus('저장됨');
   };
   $('flipBtn').onclick = () => { cfg.flip = !cfg.flip; save(); applyCfg(); setStatus(cfg.flip ? '마주보기: 위쪽 화면을 뒤집음' : '나란히: 둘 다 같은 방향'); };
@@ -430,12 +467,64 @@
   applyCfg();
 
   // ---------- TTS ----------
-  function loadVoices(){ voices = synth ? synth.getVoices() : []; }
-  loadVoices(); if (synth) synth.onvoiceschanged = loadVoices;
+  const vlang = v => (v.lang || '').toLowerCase().replace(/_/g, '-');
+  const voicesFor = lang => voices.filter(v => vlang(v).startsWith(lang === 'vi' ? 'vi' : 'ko'));
+  const voiceKey = v => v.voiceURI + '\t' + v.name;
+  function loadVoices(){ voices = synth ? synth.getVoices() : []; if ($('cfg').classList.contains('show')) renderVoiceOptions(); }
+  loadVoices(); if (synth) synth.addEventListener('voiceschanged', loadVoices);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadVoices(); });
+  // Saved voice (voiceURI + name) → exact URI, then same name in that language, then the default, then the first voice.
+  // null = let the OS choose from u.lang. Voice IDs carry no gender, so the user picks by listening (settings → 미리듣기).
   function pickVoice(lang){
-    const want = lang === 'vi' ? 'vi' : 'ko';
-    return voices.find(v => (v.lang||'').toLowerCase().replace('_','-').startsWith(want)) || null;
+    const list = voicesFor(lang);
+    const saved = String((lang === 'vi' ? cfg.voiceVi : cfg.voiceKo) || '');
+    if (saved){
+      const [uri, name] = saved.split('\t');
+      const v = list.find(x => x.voiceURI === uri) || list.find(x => x.name === name);
+      if (v) return v;
+    }
+    return list.find(v => v.default) || list[0] || null;
   }
+  function renderVoiceOptions(){
+    for (const lang of ['ko','vi']){
+      const sel = $(lang === 'vi' ? 'voiceVi' : 'voiceKo'), saved = String((lang === 'vi' ? cfg.voiceVi : cfg.voiceKo) || '');
+      const keep = sel.dataset.ready ? sel.value : saved;   // keep an unsaved choice while the sheet stays open
+      const list = voicesFor(lang);
+      const add = (value, text, disabled) => { const o = document.createElement('option'); o.value = value; o.textContent = text; if (disabled) o.disabled = true; sel.appendChild(o); };
+      sel.innerHTML = '';
+      add('', '자동 — 기본 음성');
+      if (!list.length) add('', '(설치된 ' + (lang === 'vi' ? '베트남어' : '한국어') + ' 음성 없음 — 폰 설정 › 텍스트 음성 변환에서 설치 후 ↻)', true);
+      let found = !keep;
+      for (const v of list){ const k = voiceKey(v); if (k === keep) found = true; add(k, `${v.name} (${v.lang})${v.default ? ' · 기본' : ''}${v.localService ? ' · 내장' : ''}`); }
+      if (!found) add(keep, '(이 기기에 없음) ' + (keep.split('\t')[1] || ''));
+      sel.value = keep; sel.dataset.ready = '1';
+    }
+    renderVoiceInfo();
+  }
+  // Which voice would play for the selection currently shown in the sheet (saved or not).
+  function selectedVoice(lang){
+    const key = $(lang === 'vi' ? 'voiceVi' : 'voiceKo').value, list = voicesFor(lang);
+    if (key){ const [uri, name] = key.split('\t'); const v = list.find(x => x.voiceURI === uri) || list.find(x => x.name === name); if (v) return v; }
+    return list.find(v => v.default) || list[0] || null;
+  }
+  function renderVoiceInfo(){
+    const vv = selectedVoice('vi'), kv = selectedVoice('ko');
+    $('ttsInfo').textContent = `지금 쓰는 음성: 베트남어 ${vv ? '✔ ' + vv.name : '✖ 없음 (폰 설정 › 텍스트 음성 변환에서 베트남어 음성 설치)'} · 한국어 ${kv ? '✔ ' + kv.name : '✖ 없음'}`;
+  }
+  $('voiceVi').onchange = renderVoiceInfo; $('voiceKo').onchange = renderVoiceInfo;
+  // Preview a voice chosen in the sheet (not yet saved). Independent of the conversation: refused while a turn is in progress.
+  function previewVoice(lang){
+    if (!synth) return;
+    if (busy){ setStatus('번역이 끝난 뒤 눌러 주세요'); return; }
+    stopListening(); stopTts();
+    const v = selectedVoice(lang);
+    const u = new SpeechSynthesisUtterance(lang === 'vi' ? 'Xin chào. Tôi sẽ đọc bằng giọng nói này.' : '안녕하세요. 이 목소리로 읽어드릴게요.');
+    u.lang = lang === 'vi' ? 'vi-VN' : 'ko-KR'; if (v) u.voice = v;
+    u.rate = parseFloat($('rate').value) || 0.95; u.pitch = parseFloat($(lang === 'vi' ? 'pitchVi' : 'pitchKo').value) || 1;
+    try{ synth.speak(u); }catch(e){}
+  }
+  $('prevVi').onclick = () => previewVoice('vi'); $('prevKo').onclick = () => previewVoice('ko');
+  $('voiceRefresh').onclick = () => { loadVoices(); renderVoiceOptions(); setStatus('음성 목록 새로고침'); };
   let ttsPending = null;   // {timer, resolve}
   function stopTts(){
     if (ttsPending){ clearTimeout(ttsPending.timer); const r = ttsPending.resolve; ttsPending = null; r(); }
@@ -450,6 +539,7 @@
         u.lang = lang === 'vi' ? 'vi-VN' : 'ko-KR';
         const v = pickVoice(lang); if (v) u.voice = v;
         u.rate = cfg.rate || 0.95;
+        u.pitch = Math.min(1.2, Math.max(0.8, Number(lang === 'vi' ? cfg.pitchVi : cfg.pitchKo) || 1));
         const fin = () => { if (ttsPending && ttsPending.resolve === res){ clearTimeout(ttsPending.timer); ttsPending = null; res(); } };
         u.onend = fin; u.onerror = fin;
         ttsPending = { resolve: res, timer: setTimeout(() => { stopTts(); }, Math.min(20000, 3000 + text.length * 120)) };
@@ -477,6 +567,7 @@
     startListening(nextLang);
   }
   function startListening(lang){
+    if ($('cfg').classList.contains('show')) return;   // settings open = conversation paused (auto mode, replay resume included)
     if (!SR){ setStatus('이 브라우저는 음성인식을 지원하지 않습니다 (Chrome/Safari 사용)'); return; }
     if (!hasKey()){ openCfg(); return; }
     if (busy) return;
@@ -557,6 +648,7 @@
   }
   el.ko.replay.onclick = () => replay('ko'); el.vi.replay.onclick = () => replay('vi');
   el.ko.theirs.onclick = () => replay('ko'); el.vi.theirs.onclick = () => replay('vi');
+  for (const L of ['ko','vi']) el[L].theirs.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); replay(L); } };
 
   // ---------- prompts ----------
   function namesBlock(){
@@ -816,8 +908,9 @@ Examples (input → exact JSON output):
       return;
     }
 
-    el[to].theirs.classList.remove('dim'); el[to].theirs.classList.toggle('long', r.t.length > 90); el[to].theirs.textContent = r.t;
-    lastSaid[to] = r.t; el[to].replay.classList.add('show');
+    el[to].theirs.classList.remove('dim', 'pop'); void el[to].theirs.offsetWidth; el[to].theirs.classList.add('pop');
+    el[to].theirs.classList.toggle('long', r.t.length > 90); el[to].theirs.textContent = r.t;
+    lastSaid[to] = r.t; el[to].replay.classList.add('show'); el[to].theirs.setAttribute('tabindex', '0');
     el[to].alt.textContent = r.alt ? r.alt : '';
     el[to].st.textContent = r.mainLabel ? '🔊 ' + r.mainLabel : '';
     el[lang].st.textContent = r.note ? '💬 ' + r.note : '';
@@ -909,10 +1002,10 @@ Examples (input → exact JSON output):
   $('logClear').onclick = () => { if (!confirm('오인식 기록을 모두 지울까요?')) return; log = []; try{ localStorage.removeItem(LOG); }catch(e){} for (const L of ['ko','vi']){ delete el[L].mine.dataset.logId; el[L].bad.classList.remove('show'); } $('logBox').style.display = 'none'; renderLogCount(); setStatus('기록 지움'); };
   function renderLogCount(){ $('logCount').textContent = `(${log.length}건 · 👎 ${log.filter(r => r.flag).length}건)`; }
   // ---------- settings transfer (PC → phone) via QR / code, no server ----------
-  const XFER_TEXT = { model:4000, gemModel:200, names:20000, persona:4000, family:20000 };
+  const XFER_TEXT = { model:4000, gemModel:200, names:20000, persona:4000, family:20000, voiceKo:400, voiceVi:400 };
   const XFER_ENUM = { engine:['claude','gemini','both'], primary:['claude','gemini'], quality:['fast','balanced','high','max','custom'], dialect:['auto','north','south'], noise:['off','normal','high'], photoMode:['bg','frame','off'] };
   const XFER_BOOL = ['autoAlt','tts','ttsKo','flip','swap'];
-  const XFER_NUM = { rate:[0.5,2], photoOp:[0.2,1] };
+  const XFER_NUM = { rate:[0.5,2], photoOp:[0.2,1], pitchKo:[0.8,1.2], pitchVi:[0.8,1.2] };
   const XFER_KEYS = { apiKey:400, gemKey:400 };
   const b64u = {
     enc: bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
