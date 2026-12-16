@@ -1425,9 +1425,9 @@ button:focus-visible,
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VER = 'v19';
+  const APP_VER = 'v19.1';
   const LS = 'kvtalk.cfg.v1';
-  const DEFAULT_NAMES = '봉, 봉아, 봉이, 봉화 = Bông\n보이, 보이야, 보위, 오이, 호이 = Bối\n수아, 수아야, 수화, 수야 = Sữa\n미아, 마야 = Mya';
+  const DEFAULT_NAMES = '봉, 봉아, 봉이, 봉화 = Bông\n보이, 보이야, 보위, 오이, 호이, 뭐야 = Bối\n수아, 수아야, 수화, 수야 = Sữa\n미아, 마야 = Mya';
   const cfg = Object.assign({ apiKey:'', model:'claude-haiku-5-5', engine:'claude', gemKey:'', gemModel:'gemini-2.5-flash', primary:'claude',
                               autoAlt:true, tts:true, ttsKo:true, rate:0.95, flip:true, persona:'', names:DEFAULT_NAMES, noise:'normal',
                               photoMode:'bg', photoOp:0.65, quality:'high', dialect:'auto', family:'', fastEnd:'vi', endSilence:1200, swap:false,
@@ -1461,19 +1461,22 @@ button:focus-visible,
     return (ko.length && vi) ? { ko, vi } : null;
   }
   function parseNames(){ return String(cfg.names||'').split('\n').map(parseNameLine).filter(Boolean); }
-  // v16: new default variants are merged once into a saved dictionary. Only lines the user still has are
-  // touched (a removed name stays removed), and this never runs again, so variants the user deletes stay deleted.
+  // Default variants added in a new version are merged into a saved dictionary. Only lines the user still has are
+  // touched (a removed name stays removed) and only variants that are new since the last merged defaults are added,
+  // so variants the user deletes stay deleted. The merged defaults are remembered to tell old from new.
   cfg.mig = (cfg.mig && typeof cfg.mig === 'object') ? cfg.mig : {};
-  if (!cfg.mig.names16){
+  if (cfg.mig.namesBase !== DEFAULT_NAMES){
+    const prev = String(cfg.mig.namesBase || '').split('\n').map(parseNameLine).filter(Boolean);
     const lines = String(cfg.names||'').split('\n');
     for (const d of DEFAULT_NAMES.split('\n').map(parseNameLine)){
       const idx = lines.map((l, i) => { const p = parseNameLine(l); return p && p.vi.toLowerCase() === d.vi.toLowerCase() ? i : -1; }).filter(i => i >= 0);
       if (idx.length !== 1) continue;
       const cur = parseNameLine(lines[idx[0]]);
-      const add = d.ko.filter(k => !cur.ko.includes(k));
+      const was = prev.find(p => p.vi.toLowerCase() === d.vi.toLowerCase());
+      const add = d.ko.filter(k => !cur.ko.includes(k) && !(was && was.ko.includes(k)));
       if (add.length) lines[idx[0]] = cur.ko.concat(add).join(', ') + ' = ' + cur.vi;
     }
-    cfg.names = lines.join('\n'); cfg.mig.names16 = true; save();
+    cfg.names = lines.join('\n'); cfg.mig.namesBase = DEFAULT_NAMES; save();
   }
   // Speech recognition distorts a foreign name into a similar Korean word: the vowels survive, a consonant
   // changes (보이→오이/호이/뽀이, 수아→주아). A word is "name-like" when it has the same syllables, identical
