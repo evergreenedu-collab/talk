@@ -1318,6 +1318,8 @@ button:focus-visible,
     <div class="vrow"><select id="ttsEngineKo"><option value="gemini">Gemini 음성 — 남·여 목소리 선택 (인터넷 필요)</option><option value="device">폰 내장 음성</option></select></div>
     <div class="vrow"><select id="gemVoiceKo"></select><select id="voiceKo"></select><button type="button" id="prevKo">▶ 미리듣기</button></div>
     <div class="vrow" style="margin-top:8px"><small style="color:var(--mute);flex:1">Gemini 음성: 🔑 Gemini 키 필요 · 번역문이 Google에도 전송됨 · 번역 뒤 1~3초 더 걸림 · 실패하거나 무료 한도를 넘으면 폰 음성으로 자동 전환. 폰 내장 음성은 이름에 성별 정보가 없어 직접 들어보고 고릅니다(목록이 비면 폰 설정 › 텍스트 음성 변환에서 설치 후 ↻)</small><button type="button" id="voiceRefresh" aria-label="음성 목록 새로고침">↻</button></div>
+    <label>Gemini 음성 모델 — 느리면 "빠름"으로 바꿔 보세요</label>
+    <select id="gemTtsModel"><option value="gemini-3.8-flash-tts">기본 — 품질 우선</option><option value="gemini-3.8-flash-lite-tts">빠름 — 가벼운 모델 (대기 시간 짧음)</option></select>
     <div class="warn" id="ttsInfo"></div>
     <div class="row"><span>번역 음성 읽어주기 (TTS)</span><input type="checkbox" id="tts" checked></div>
     <div class="row"><span>한국어 번역도 음성으로 읽기<br><small style="color:var(--mute)">끄면 한국어는 자막만 — 대화가 더 빨라집니다</small></span><input type="checkbox" id="ttsKo" checked></div>
@@ -1427,13 +1429,13 @@ button:focus-visible,
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const APP_VER = 'v20';
+  const APP_VER = 'v20.1';
   const LS = 'kvtalk.cfg.v1';
   const DEFAULT_NAMES = '봉, 봉아, 봉이, 봉화 = Bông\n보이, 보이야, 보위, 오이, 호이, 뭐야 = Bối\n수아, 수아야, 수화, 수야 = Sữa\n미아, 마야 = Mya';
   const cfg = Object.assign({ apiKey:'', model:'claude-haiku-5-5', engine:'claude', gemKey:'', gemModel:'gemini-2.5-flash', primary:'claude',
                               autoAlt:true, tts:true, ttsKo:true, rate:0.95, flip:true, persona:'', names:DEFAULT_NAMES, noise:'normal',
                               photoMode:'bg', photoOp:0.65, quality:'high', dialect:'auto', family:'', fastEnd:'vi', endSilence:1200, swap:false,
-                              voiceKo:'', voiceVi:'', pitchKo:1, pitchVi:1, ttsEngineVi:'gemini', ttsEngineKo:'device', gemVoiceVi:'Charon', gemVoiceKo:'Kore' },
+                              voiceKo:'', voiceVi:'', pitchKo:1, pitchVi:1, ttsEngineVi:'gemini', ttsEngineKo:'device', gemVoiceVi:'Charon', gemVoiceKo:'Kore', gemTtsModel:'gemini-3.8-flash-tts' },
     (()=>{ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } })());
   const history = [];   // {from:'ko'|'vi', src, dst}
   let lastErr = null;   // {heard, raw}
@@ -1580,7 +1582,7 @@ button:focus-visible,
     $('photoMode').value = cfg.photoMode; $('photoOp').value = String(cfg.photoOp);
     renderHist(); renderLogCount(); $('logBox').style.display = 'none';
     $('pitchKo').value = String(cfg.pitchKo || 1); $('pitchVi').value = String(cfg.pitchVi || 1);
-    $('ttsEngineVi').value = ttsEngine('vi'); $('ttsEngineKo').value = ttsEngine('ko'); $('gemVoiceVi').value = gemVoice('vi'); $('gemVoiceKo').value = gemVoice('ko'); syncEngineUi();
+    $('ttsEngineVi').value = ttsEngine('vi'); $('ttsEngineKo').value = ttsEngine('ko'); $('gemVoiceVi').value = gemVoice('vi'); $('gemVoiceKo').value = gemVoice('ko'); $('gemTtsModel').value = gemTtsModel(); syncEngineUi();
     turnSeq++; stopListening(); stopTts();
     $('cfg').classList.add('show');
     delete $('voiceKo').dataset.ready; delete $('voiceVi').dataset.ready;
@@ -1603,7 +1605,7 @@ button:focus-visible,
     cfg.photoMode = $('photoMode').value; cfg.photoOp = parseFloat($('photoOp').value) || 0.65;
     cfg.voiceKo = $('voiceKo').value; cfg.voiceVi = $('voiceVi').value;
     cfg.pitchKo = parseFloat($('pitchKo').value) || 1; cfg.pitchVi = parseFloat($('pitchVi').value) || 1;
-    cfg.ttsEngineVi = $('ttsEngineVi').value; cfg.ttsEngineKo = $('ttsEngineKo').value; cfg.gemVoiceVi = $('gemVoiceVi').value; cfg.gemVoiceKo = $('gemVoiceKo').value;
+    cfg.ttsEngineVi = $('ttsEngineVi').value; cfg.ttsEngineKo = $('ttsEngineKo').value; cfg.gemVoiceVi = $('gemVoiceVi').value; cfg.gemVoiceKo = $('gemVoiceKo').value; cfg.gemTtsModel = $('gemTtsModel').value;
     save(); applyCfg(); applyPhoto(); $('cfg').classList.remove('show'); setStatus('저장됨');
   };
   $('flipBtn').onclick = () => { cfg.flip = !cfg.flip; save(); applyCfg(); setStatus(cfg.flip ? '마주보기: 위쪽 화면을 뒤집음' : '나란히: 둘 다 같은 방향'); };
@@ -1650,7 +1652,8 @@ button:focus-visible,
   // ---------- TTS ----------
   // Gemini TTS: the phone's Vietnamese voice is female only, so a male voice needs a cloud engine. The gender labels
   // follow Google Cloud's voice table (a description, not an API contract); the language is detected from the text.
-  const GEM_TTS_MODEL = 'gemini-3.8-flash-tts', GEM_TTS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+  const GEM_TTS_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'], GEM_TTS_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions';
+  function gemTtsModel(){ return GEM_TTS_MODELS.includes(cfg.gemTtsModel) ? cfg.gemTtsModel : GEM_TTS_MODELS[0]; }
   const GEM_VOICES = [['Charon','남성 · 차분'],['Puck','남성 · 밝음'],['Fenrir','남성 · 활기'],['Orus','남성 · 단단'],['Kore','여성 · 또렷'],['Aoede','여성 · 산뜻']];
   function ttsEngine(lang){ return (lang === 'vi' ? cfg.ttsEngineVi : cfg.ttsEngineKo) === 'gemini' ? 'gemini' : 'device'; }
   function gemVoice(lang){ const v = lang === 'vi' ? cfg.gemVoiceVi : cfg.gemVoiceKo; return GEM_VOICES.some(x => x[0] === v) ? v : (lang === 'vi' ? 'Charon' : 'Kore'); }
@@ -1719,7 +1722,7 @@ button:focus-visible,
     if (previewing) return;
     stopListening();
     const L = lang === 'vi' ? 'Vi' : 'Ko', btn = $('prev' + L);
-    const opts = { engine: $('ttsEngine' + L).value === 'gemini' ? 'gemini' : 'device', gemVoice: $('gemVoice' + L).value, voice: selectedVoice(lang),
+    const opts = { engine: $('ttsEngine' + L).value === 'gemini' ? 'gemini' : 'device', gemVoice: $('gemVoice' + L).value, gemModel: $('gemTtsModel').value, voice: selectedVoice(lang),
                    rate: parseFloat($('rate').value) || 0.95, pitch: parseFloat($('pitch' + L).value) || 1, gemKey: $('gemKey').value.trim() };
     previewing = true; btn.disabled = true;
     speak(lang === 'vi' ? 'Xin chào. Tôi sẽ đọc bằng giọng nói này.' : '안녕하세요. 이 목소리로 읽어드릴게요.', lang, true, opts).then(r => {
@@ -1745,7 +1748,7 @@ button:focus-visible,
     el[job.lang].theirs.classList.remove('speaking');
     if (ttsJob === job) ttsJob = null;
     if (job.settledRes) job.settledRes();
-    job.resolve({ engine: job.engine, fallback: job.fallback, cancelled: job.cancelled });
+    job.resolve({ engine: job.engine, fallback: job.fallback, cancelled: job.cancelled, wait: job.wait });
   }
   function stopTts(){
     if (ttsJob) settleTts(ttsJob, { cancelled:true });
@@ -1761,7 +1764,7 @@ button:focus-visible,
     if (!force && (!cfg.tts || (lang === 'ko' && !cfg.ttsKo))) return {};
     stopTts();
     const o = opts || {};
-    const job = { id: ++ttsSeq, lang, settled:false, cancelled:false, playing:false, timer:null, controller:null, audio:null, url:null, engine:'', fallback:'', resolve:null, settledRes:null };
+    const job = { id: ++ttsSeq, lang, t0: performance.now(), wait:0, settled:false, cancelled:false, playing:false, timer:null, controller:null, audio:null, url:null, engine:'', fallback:'', resolve:null, settledRes:null };
     const done = new Promise(r => { job.resolve = r; });
     job.settledP = new Promise(r => { job.settledRes = r; });
     ttsJob = job;
@@ -1772,7 +1775,7 @@ button:focus-visible,
       if (!key) job.fallback = 'no_key';
       else if (Date.now() < gemBlockedUntil[lang]) job.fallback = 'paused';
       else {
-        const r = await geminiSpeak(job, text, o.gemVoice || gemVoice(lang), key, rate);
+        const r = await geminiSpeak(job, text, o.gemVoice || gemVoice(lang), key, rate, GEM_TTS_MODELS.includes(o.gemModel) ? o.gemModel : gemTtsModel());
         if (job.settled) return done;
         if (r.ok){ gemFail[lang] = 0; job.engine = 'gemini'; return done; }
         job.fallback = r.reason;
@@ -1804,17 +1807,17 @@ button:focus-visible,
   function b64ToBlob(b64, type){ const s = atob(b64); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Blob([b], { type }); }
   // One Gemini TTS request → WAV blob (last one cached for replay) → the shared <audio>. {ok:true} once playback has
   // started (the job settles on end); otherwise {ok:false, reason, count} where count feeds the temporary circuit breaker.
-  async function geminiSpeak(job, text, voice, key, rate){
+  async function geminiSpeak(job, text, voice, key, rate, model){
     if (!gemAudio) return { ok:false, reason:'no_audio_api' };
     if (text.length > 500) return { ok:false, reason:'too_long' };
-    const cacheKey = GEM_TTS_MODEL + '\t' + voice + '\t' + text;
+    const cacheKey = model + '\t' + voice + '\t' + text;
     let blob = gemCache && gemCache.key === cacheKey ? gemCache.blob : null;
     if (!blob){
       job.controller = new AbortController();
       const to = setTimeout(() => { if (job.controller) job.controller.abort(); }, 8000);
       try{
         const resp = await fetch(GEM_TTS_URL, { method:'POST', headers:{ 'x-goog-api-key': key, 'Content-Type':'application/json' }, signal: job.controller.signal,
-          body: JSON.stringify({ model: GEM_TTS_MODEL, input:[{ type:'user_input', content:[{ type:'text', text }] }], response_format:{ type:'audio' }, generation_config:{ speech_config:[{ voice }] } }) });
+          body: JSON.stringify({ model, input:[{ type:'user_input', content:[{ type:'text', text }] }], response_format:{ type:'audio' }, generation_config:{ speech_config:[{ voice }] } }) });
         if (job.settled) return { ok:false, reason:'cancelled' };
         if (!resp.ok) return { ok:false, reason:'http ' + resp.status, count:true };
         let j; try{ j = await resp.json(); }catch(e){ if (job.settled) return { ok:false, reason:'cancelled' }; return { ok:false, reason:'bad_response', count:true }; }
@@ -1843,7 +1846,7 @@ button:focus-visible,
       return { ok:false, reason: denied ? 'autoplay' : 'play', count: !denied };
     }
     if (job.settled) return { ok:false, reason:'cancelled' };
-    job.playing = true;
+    job.playing = true; job.wait = (performance.now() - job.t0) / 1000;
     return { ok:true };
   }
 
@@ -2225,7 +2228,7 @@ Examples (input → exact JSON output):
     if (sp.engine) await new Promise(res => setTimeout(res, 400));   // let the speaker's tail fade before the mic reopens
     busy = false; unbusy(lang, to);
     if (sp.cancelled || turn !== turnSeq) return;   // stopped by the user: whoever stopped it decides what happens next
-    setStatus(`인식 ${recDelay.toFixed(1)}s · 번역 ${tApi.toFixed(1)}s · 음성 ${tTts.toFixed(1)}s${sp.engine === 'gemini' ? ' (Gemini)' : ''}${sp.fallback ? ' · Gemini→폰 음성: ' + gemReasonText(sp.fallback) : ''}`);
+    setStatus(`인식 ${recDelay.toFixed(1)}s · 번역 ${tApi.toFixed(1)}s · 음성 ${tTts.toFixed(1)}s${sp.engine === 'gemini' ? ` (Gemini 대기 ${sp.wait.toFixed(1)}s + 재생 ${(tTts - sp.wait).toFixed(1)}s)` : ''}${sp.fallback ? ' · Gemini→폰 음성: ' + gemReasonText(sp.fallback) : ''}`);
     advance(to, 'ok');   // hand the mic to the other side
   }
   function unbusy(a, b){ el[a].btn.classList.remove('busy'); el[b].btn.classList.remove('busy'); }
@@ -2306,7 +2309,7 @@ Examples (input → exact JSON output):
   function renderLogCount(){ $('logCount').textContent = `(${log.length}건 · 👎 ${log.filter(r => r.flag).length}건)`; }
   // ---------- settings transfer (PC → phone) via QR / code, no server ----------
   const XFER_TEXT = { model:4000, gemModel:200, names:20000, persona:4000, family:20000, voiceKo:400, voiceVi:400 };
-  const XFER_ENUM = { ttsEngineVi:['device','gemini'], ttsEngineKo:['device','gemini'], gemVoiceVi:GEM_VOICES.map(v => v[0]), gemVoiceKo:GEM_VOICES.map(v => v[0]), engine:['claude','gemini','both'], primary:['claude','gemini'], quality:['fast','balanced','high','max','custom'], dialect:['auto','north','south'], noise:['off','normal','high'], photoMode:['bg','frame','off'] };
+  const XFER_ENUM = { gemTtsModel:GEM_TTS_MODELS, ttsEngineVi:['device','gemini'], ttsEngineKo:['device','gemini'], gemVoiceVi:GEM_VOICES.map(v => v[0]), gemVoiceKo:GEM_VOICES.map(v => v[0]), engine:['claude','gemini','both'], primary:['claude','gemini'], quality:['fast','balanced','high','max','custom'], dialect:['auto','north','south'], noise:['off','normal','high'], photoMode:['bg','frame','off'] };
   const XFER_BOOL = ['autoAlt','tts','ttsKo','flip','swap'];
   const XFER_NUM = { rate:[0.5,2], photoOp:[0.2,1], pitchKo:[0.8,1.2], pitchVi:[0.8,1.2] };
   const XFER_KEYS = { apiKey:400, gemKey:400 };
